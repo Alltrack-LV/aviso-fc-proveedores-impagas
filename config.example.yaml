@@ -1,0 +1,33 @@
+# Copiar a config.yaml y completar con los valores reales.
+# config.yaml NO se sube a git (ver .gitignore): tiene direcciones de email
+# especificas de Alltrack.
+
+odoo:
+  # .env con ODOO_URL/ODOO_DB/ODOO_USERNAME/ODOO_API_KEY. Se reutilizan las
+  # credenciales de fc_to_odoo (proyecto hermano) para no duplicar la API key
+  # en mas de un lugar. Si en algun servidor fc_to_odoo no esta clonado en la
+  # ruta relativa de abajo (ej. layout distinto en el server nuevo, ver
+  # C:\Proyectos\MIGRACION_SERVIDOR.md), ajustar este path.
+  env_path: "../fc_to_odoo/.env"
+
+email:
+  destinatarios:
+    - "destinatario@ejemplo.com"
+  # Mailbox de Alltrack que impersona la Service Account via domain-wide
+  # delegation (scope gmail.send). Debe ser un mailbox real del dominio.
+  remitente: "remitente@ejemplo.com"
+
+credenciales:
+  # Service Account de Google ya usada por fc_mail_to_folder/procesa_resumen_tc
+  # (domain-wide delegation, scope gmail.send habilitado). No se duplica el
+  # JSON: se lee directo del proyecto hermano.
+  service_account_json: "../fc_mail_to_folder/credentials/service-account.json"
+
+logs:
+  archivo: "logs/fc_new_to_mail.log"
+
+estado:
+  # Un id de factura por linea: facturas OTRO ya avisadas, para no repetir el
+  # aviso inmediato en corridas posteriores del cron. Mismo mecanismo que
+  # fc_ml_to_folder/state/invoice_alerts_sent.txt.
+  archivo_avisos_enviados: "state/avisos_otro_enviados.txt"

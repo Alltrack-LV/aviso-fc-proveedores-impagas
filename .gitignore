@@ -1,0 +1,10 @@
+logs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+state/
+
+# Tiene direcciones de email especificas de Alltrack.
+# Version de referencia sin datos reales: config.example.yaml
+config.yaml
