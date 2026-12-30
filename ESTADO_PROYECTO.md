@@ -45,6 +45,35 @@ Pedido original del usuario (2026-12-30):
   multi-medio) — además es el único de los dos que ya tiene valor en
   facturas todavía en borrador.
 
+## Ronda de ajustes de formato (2026-12-30, mismo día, tras ver el mail de prueba)
+
+Feedback del usuario después de recibir el primer mail de resumen semanal:
+- Título (`<h2>`) y asunto del resumen semanal pasan a
+  **"Facturas Proveedores Pendientes de Pago"** (antes "Facturas OTRO
+  pendientes de pago").
+- Se saca la línea `"N factura(s) con Origen/Forma de Pago = OTRO sin
+  pagar."` del cuerpo del mail.
+- Paleta de colores: se reemplaza el azul genérico heredado de
+  `procesa_resumen_tc/src/mailer.py` por los colores institucionales de
+  Alltrack ya usados en el mail de notificación de pago a proveedores
+  (naranja `#F37021` / gris `#333333` — ver
+  `../../odoo/payment_approval/payment_approval_status/data/mail_template_vendor_payment_notification.xml`).
+  Se aplicó a **ambos** mails (aviso inmediato y resumen semanal) para
+  consistencia visual, aunque el pedido solo mencionaba el resumen. Se
+  armó un envoltorio común (`mailer._envolver_card`) con tarjeta blanca,
+  franja superior gris y pie institucional, para no duplicar el layout
+  entre los dos templates.
+- **Se sacan las notas de crédito de proveedor del alcance**: ambos
+  avisos ahora filtran solo `move_type = 'in_invoice'` (antes incluía
+  también `in_refund`) — ver `odoo_client.TIPOS_FACTURA_PROVEEDOR`.
+
+Validado: se regeneró el HTML del resumen contra las 30 facturas OTRO
+impagas reales y se confirmó por código que el título nuevo está, la
+línea de conteo ya no aparece, y la paleta naranja está presente. **No
+se reenvió el mail de prueba todavía** — queda a criterio del usuario
+pedirlo en la próxima sesión si quiere verlo en Gmail real antes de dar
+por cerrado el formato.
+
 ## Decisiones técnicas propias
 
 - **Campo real confirmado contra Odoo** (no documentado en ningún repo
@@ -52,13 +81,15 @@ Pedido original del usuario (2026-12-30):
   `ir.model.fields.selection`): el campo se llama
   `x_studio_origenforma_de_pago` (ojo, sin barra ni espacios en el nombre
   técnico), selección `ML` / `TC` / `OTRO`.
-- **`move_type` incluido:** `in_invoice` + `in_refund` (facturas y notas de
-  crédito de proveedor). No se filtra por `state` — las facturas que carga
-  `fc_to_odoo` quedan en `draft` a propósito (nunca se confirman solas,
-  ver `fc_to_odoo/leeme.txt`), y el pedido es avisar "cada vez que se
-  genere una factura nueva", borrador incluido. Se confirmó contra un caso
-  real (id 3733, `state='draft'`, ya tenía `x_studio_estado_pagos_factura`
-  = `'Not Paid'`).
+- **`move_type` incluido:** solo `in_invoice` (facturas de proveedor). En
+  la primera versión se incluía también `in_refund` (notas de crédito),
+  pero el usuario pidió (2026-12-30) dejarlas afuera de ambos avisos — ver
+  `odoo_client.TIPOS_FACTURA_PROVEEDOR`. No se filtra por `state` — las
+  facturas que carga `fc_to_odoo` quedan en `draft` a propósito (nunca se
+  confirman solas, ver `fc_to_odoo/leeme.txt`), y el pedido es avisar
+  "cada vez que se genere una factura nueva", borrador incluido. Se
+  confirmó contra un caso real (id 3733, `state='draft'`, ya tenía
+  `x_studio_estado_pagos_factura` = `'Not Paid'`).
 - **Dedup del aviso inmediato: archivo de estado local, no campo nuevo en
   Odoo.** Un id de factura por línea en `state/avisos_otro_enviados.txt`,
   mismo mecanismo que `fc_ml_to_folder/state/invoice_alerts_sent.txt`. Se

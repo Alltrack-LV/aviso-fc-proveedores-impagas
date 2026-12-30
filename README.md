@@ -8,9 +8,10 @@ Tarjeta de Crédito y requieren gestión manual del pago.
 ## Flujo
 
 1. **Aviso inmediato** (`aviso_facturas_otro.py`, pensado para cron cada
-   5-10 min): busca facturas/NC de proveedor (`move_type` `in_invoice` /
-   `in_refund`) con `x_studio_origenforma_de_pago = 'OTRO'` que todavía no
-   estén en `state/avisos_otro_enviados.txt`, manda un mail por cada una con
+   5-10 min): busca facturas de proveedor (`move_type = 'in_invoice'`, sin
+   notas de crédito) con `x_studio_origenforma_de_pago = 'OTRO'` que
+   todavía no estén en `state/avisos_otro_enviados.txt`, manda un mail por
+   cada una con
    los datos del pago a realizar (proveedor, importe, vencimiento, tipo de
    costo, link a la factura en Odoo) y las marca como avisadas.
 2. **Resumen semanal** (`resumen_semanal_otro.py`, pensado para cron los

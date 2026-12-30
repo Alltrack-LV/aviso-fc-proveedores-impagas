@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Avisa por mail cada vez que aparece una factura/NC de proveedor nueva con
+"""Avisa por mail cada vez que aparece una factura de proveedor nueva con
 Origen/Forma de Pago = OTRO (campo Studio x_studio_origenforma_de_pago).
 
 Pensado para correr por cron cada 5-10 minutos. Lleva registro en

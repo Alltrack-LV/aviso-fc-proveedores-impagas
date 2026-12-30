@@ -23,8 +23,9 @@ CAMPOS_FACTURA = [
     "x_studio_sub_tipo_costo_1",
 ]
 
-# Facturas y notas de credito de proveedor (lo que la empresa paga).
-TIPOS_FACTURA_PROVEEDOR = ["in_invoice", "in_refund"]
+# Solo facturas de proveedor, sin notas de credito (a pedido del usuario,
+# 2026-12-30: las NC de proveedor (in_refund) quedan fuera de ambos avisos).
+TIPOS_FACTURA_PROVEEDOR = ["in_invoice"]
 
 
 def leer_env_odoo(ruta: pathlib.Path) -> dict:
@@ -67,7 +68,7 @@ class OdooRPC:
 
 
 def buscar_facturas_otro_nuevas(odoo: OdooRPC, ids_excluir: set[int]) -> list[dict]:
-    """Facturas/NC de proveedor con Origen/Forma de Pago = OTRO que todavia
+    """Facturas de proveedor con Origen/Forma de Pago = OTRO que todavia
     no esten en `ids_excluir` (ya avisadas en una corrida anterior)."""
     ids = odoo.execute(
         "account.move",
@@ -85,7 +86,7 @@ def buscar_facturas_otro_nuevas(odoo: OdooRPC, ids_excluir: set[int]) -> list[di
 
 
 def buscar_facturas_otro_impagas(odoo: OdooRPC) -> list[dict]:
-    """Facturas/NC de proveedor con Origen/Forma de Pago = OTRO cuyo estado
+    """Facturas de proveedor con Origen/Forma de Pago = OTRO cuyo estado
     de pagos (x_studio_estado_pagos_factura) no sea 'approved' (Pagado)."""
     ids = odoo.execute(
         "account.move",

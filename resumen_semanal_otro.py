@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Manda un mail semanal (pensado para correr por cron los martes a las
-7:00) con el detalle de las facturas/NC de proveedor con Origen/Forma de
+7:00) con el detalle de las facturas de proveedor con Origen/Forma de
 Pago = OTRO que todavia no esten pagadas (x_studio_estado_pagos_factura
 distinto de 'approved').
 
@@ -47,7 +47,7 @@ def main() -> None:
     html = construir_html_resumen(facturas, links)
 
     gmail = cliente_gmail(cfg.service_account_json, cfg.email_remitente)
-    enviar_html(gmail, cfg.email_remitente, cfg.email_destinatarios, "Facturas OTRO pendientes de pago", html)
+    enviar_html(gmail, cfg.email_remitente, cfg.email_destinatarios, "Facturas Proveedores Pendientes de Pago", html)
     log.info("Resumen semanal enviado: %d factura(s) OTRO impaga(s).", len(facturas))
 
 

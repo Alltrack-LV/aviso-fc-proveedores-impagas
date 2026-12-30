@@ -1,7 +1,7 @@
 FC_NEW_TO_MAIL - Avisos por mail de facturas con Origen/Forma de Pago = OTRO
 =============================================================================
 
-Que hace: vigila en Odoo las facturas/NC de proveedor cuyo campo Studio
+Que hace: vigila en Odoo las facturas de proveedor cuyo campo Studio
 "Origen/Forma de Pago" (x_studio_origenforma_de_pago) valga OTRO (son las
 que no se pagan por ML ni TC, requieren gestion manual). Dos avisos por
 mail, ambos a leandro.velasco@alltrack.com.ar:
