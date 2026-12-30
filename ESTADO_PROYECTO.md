@@ -67,12 +67,30 @@ Feedback del usuario después de recibir el primer mail de resumen semanal:
   avisos ahora filtran solo `move_type = 'in_invoice'` (antes incluía
   también `in_refund`) — ver `odoo_client.TIPOS_FACTURA_PROVEEDOR`.
 
-Validado: se regeneró el HTML del resumen contra las 30 facturas OTRO
+Validado: se regeneró el HTML del resumen contra las facturas OTRO
 impagas reales y se confirmó por código que el título nuevo está, la
-línea de conteo ya no aparece, y la paleta naranja está presente. **No
-se reenvió el mail de prueba todavía** — queda a criterio del usuario
-pedirlo en la próxima sesión si quiere verlo en Gmail real antes de dar
-por cerrado el formato.
+línea de conteo ya no aparece, y la paleta naranja está presente.
+Reenviado el mail real dos veces más a pedido del usuario (24 y luego 21
+y 18 facturas impagas — el número baja de corrida en corrida porque hay
+facturas OTRO pagándose en vivo en Odoo mientras se probaba, no es un
+bug de la query).
+
+## Remitente (2026-12-30, mismo día)
+
+El usuario pidió usar **`pago.proveedores@alltrack.com.ar`** como
+remitente (`email.remitente` en `config.yaml`), en vez de
+`leandro.velasco@alltrack.com.ar`. Es la misma casilla que ya usa
+`email_from` en el mail nativo de Odoo de notificación de pago a
+proveedores (ver
+`../../odoo/payment_approval/payment_approval_status/data/mail_template_vendor_payment_notification.xml`),
+así que las respuestas de los destinatarios (cuando se sume el
+proveedor/encargado real) van a esa misma casilla consistente en todos
+los mails de pagos de Alltrack. Validado en vivo: la Service Account
+pudo impersonar este mailbox sin ningún paso adicional en Google
+Workspace (domain-wide delegation ya cubre cualquier mailbox del
+dominio, no solo el que se usó para habilitar el scope `gmail.send`).
+El destinatario (`email.destinatarios`) sigue siendo
+`leandro.velasco@alltrack.com.ar`, sin cambios.
 
 ## Decisiones técnicas propias
 
