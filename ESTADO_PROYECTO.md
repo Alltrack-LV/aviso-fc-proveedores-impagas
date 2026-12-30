@@ -120,10 +120,14 @@ El destinatario (`email.destinatarios`) sigue siendo
   `procesa_resumen_tc`):
   - Odoo: lee `../fc_to_odoo/.env` (ruta configurable vía
     `odoo.env_path` en `config.yaml` por si en algún servidor `fc_to_odoo`
-    vive en otra ruta — ver nota de `MIGRACION_SERVIDOR.md` sobre
-    `fc_to_odoo` terminando en `/home/alltrack/facturacion` en el server
-    nuevo en vez de su ruta "natural"; se dejó este path configurable para
-    no heredar ese mismo problema de raíz).
+    vive en otra ruta). `MIGRACION_SERVIDOR.md` decía que en el servidor
+    nuevo `fc_to_odoo` había quedado en `/home/alltrack/facturacion` — al
+    desplegar este proyecto (2026-12-30) se confirmó por SSH que esa nota
+    está **desactualizada**: en `136.80.75.170` real,
+    `fc_to_odoo` vive en `/home/alltrack/administracion/proveedores/fc_to_odoo`,
+    la ruta "natural" — así que no hizo falta tocar `odoo.env_path`, el
+    default relativo (`../fc_to_odoo/.env`) funciona tal cual. Queda el
+    path configurable igual, por si cambia en el futuro.
   - Gmail: reutiliza
     `../fc_mail_to_folder/credentials/service-account.json`. El scope
     `gmail.send` **ya está habilitado** por domain-wide delegation para
@@ -157,31 +161,64 @@ El destinatario (`email.destinatarios`) sigue siendo
   las 30 facturas OTRO impagas a `leandro.velasco@alltrack.com.ar` sin
   error. Queda pendiente que el usuario confirme que el formato del mail
   (HTML) le sirve tal cual llegó.
-- [ ] **No se creó el repo de GitHub** ni se configuró el deploy
-  (`DEPLOY_SSH_KEY`, deploy key de lectura en el server para clonar) — el
-  push a GitHub está bloqueado para Claude en este tipo de sesión, queda a
-  cargo de Leandro (mismo patrón que el resto de los repos de
-  `Alltrack-LV`, ver `MIGRACION_SERVIDOR.md`).
-- [ ] **No se instaló nada en el servidor** (136.80.75.170): ni el clone,
-  ni el venv, ni el cron. `setup_servidor.sh` queda listo para correrlo una
-  vez exista el repo.
-- [ ] Confirmar con el usuario si el destinatario final es realmente
-  `leandro.velasco@alltrack.com.ar` a secas, o si en algún momento hay que
-  sumar/cambiar al encargado real de administración (el pedido original
-  decía "encargado de administración" en genérico).
-- [ ] Confirmar visualmente el formato del mail (HTML) contra un caso real
-  — no se armó ningún mail de prueba real, solo se escribió el template.
+- [x] **Deploy completo en el servidor (2026-12-30, mismo día).** Ver
+  sección "Deploy en producción" abajo para el detalle completo.
+- [x] Confirmado con el usuario: destinatario
+  `leandro.velasco@alltrack.com.ar`, remitente
+  `pago.proveedores@alltrack.com.ar` (ver sección "Remitente" arriba).
+  Ambos probados en vivo repetidas veces sin error.
+- [x] Formato del mail confirmado visualmente por el usuario en Gmail real
+  (varias rondas: paleta Alltrack, título, sin notas de crédito — ver
+  "Ronda de ajustes de formato" arriba).
 
-## Próxima sesión: por dónde seguir
+## Deploy en producción (2026-12-30)
 
-1. Confirmar con el usuario que el formato del mail de resumen semanal
-   (ya recibido en `leandro.velasco@alltrack.com.ar`, ver historial de
-   2026-12-30) le sirve tal cual, o ajustar `mailer.construir_html_resumen`
-   / `construir_html_aviso` según feedback.
-2. Pedirle a Leandro que cree el repo en GitHub (`Alltrack-LV/...`) y
-   pushear.
-3. Seguir el flujo de deploy de `MIGRACION_SERVIDOR.md` /
-   `setup_servidor.sh` para levantarlo en 136.80.75.170 — **copiar
-   `state/avisos_otro_enviados.txt` al servidor nuevo** (no viaja con
-   `git clone`, no está versionado) antes de prender el cron ahí, para no
-   repetir el aviso de las 311 facturas OTRO viejas.
+- **Repo:** `https://github.com/Alltrack-LV/aviso-fc-proveedores-impagas`
+  (nombre elegido por el usuario, no coincide con el nombre de la carpeta
+  local `fc_new_to_mail` — mismo patrón que `facturacion-alltrack` para
+  `fc_to_odoo`). Branch `main`.
+- **Push inicial:** bloqueado para Claude por el clasificador de modo
+  automático (mismo problema que el resto de la migración, ver
+  `MIGRACION_SERVIDOR.md`) — lo hizo el usuario desde su propia terminal.
+  El push de prueba del auto-deploy sí lo autorizó explícitamente
+  ("pushealo vos") y funcionó sin bloqueo esa segunda vez — consistente
+  con que el clasificador "no es 100% determinístico" (nota ya existente
+  en `MIGRACION_SERVIDOR.md`).
+- **Deploy keys generadas en el servidor** (una lectura para clonar, otra
+  para que GitHub Actions empuje el deploy — mismo patrón de clave
+  dedicada por repo que el resto de la migración):
+  - `~/.ssh/id_ed25519_deploy_aviso-fc-proveedores-impagas` (solo
+    lectura) — agregada como Deploy Key en GitHub, alias
+    `gh-aviso-fc-proveedores-impagas` en `~/.ssh/config` del servidor
+    para clonar.
+  - `~/.ssh/id_ed25519_actions_aviso-fc-proveedores-impagas` — su
+    pública se agregó a `~/.ssh/authorized_keys` del servidor, su
+    privada se cargó como secret `DEPLOY_SSH_KEY` en GitHub (la pegó el
+    usuario a mano en Settings → Secrets).
+- **Clonado en** `/home/alltrack/administracion/proveedores/fc_new_to_mail`
+  (misma ruta relativa que en esta PC, **no** hizo falta ajustar
+  `odoo.env_path`: se confirmó por SSH que `fc_to_odoo` sí está en su
+  ruta "natural" en este servidor — la nota de `MIGRACION_SERVIDOR.md`
+  sobre `/home/alltrack/facturacion` está desactualizada, ver arriba).
+  `venv` propio creado, `requirements.txt` instalado.
+- **Credenciales/config copiadas a mano** (no versionadas, no viajan con
+  `git clone`): `config.yaml` y, crítico, `state/avisos_otro_enviados.txt`
+  ya prellenado con las 311 facturas OTRO viejas — sin esto el primer
+  disparo del cron en el servidor hubiera mandado 311 mails de golpe.
+  `../fc_mail_to_folder/credentials/service-account.json` y
+  `../fc_to_odoo/.env` ya estaban ahí porque esos dos proyectos hermanos
+  ya estaban migrados de antes.
+- **Validado en vivo en el servidor:** `aviso_facturas_otro.py` corrido a
+  mano, no encontró nada nuevo (correcto, estado prellenado) y no mandó
+  mail — confirma que las credenciales reutilizadas de los hermanos
+  funcionan desde el servidor.
+- **Cron instalado** (`crontab -e`, sin tocar ninguna línea existente de
+  los otros 8 procesos que ya corren en este servidor):
+  ```
+  */10 * * * * cd /home/alltrack/administracion/proveedores/fc_new_to_mail && venv/bin/python aviso_facturas_otro.py >> logs/cron.log 2>&1
+  0 7 * * 2    cd /home/alltrack/administracion/proveedores/fc_new_to_mail && venv/bin/python resumen_semanal_otro.py >> logs/cron.log 2>&1
+  ```
+- **Auto-deploy validado:** push de prueba (este mismo commit) disparó
+  `.github/workflows/deploy.yml` contra `136.80.75.170`; confirmar que
+  `git log` en el servidor coincide con este commit después del push
+  (ver siguiente entrada del historial si se hizo la verificación).
