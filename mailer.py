@@ -47,9 +47,18 @@ def cliente_gmail(service_account_json, remitente: str):
     return build("gmail", "v1", credentials=creds)
 
 
-def enviar_html(gmail, remitente: str, destinatarios: list[str], asunto: str, html: str) -> None:
+def enviar_html(
+    gmail,
+    remitente: str,
+    destinatarios: list[str],
+    asunto: str,
+    html: str,
+    copia: list[str] | None = None,
+) -> None:
     mensaje = MIMEText(html, "html", "utf-8")
     mensaje["To"] = ", ".join(destinatarios)
+    if copia:
+        mensaje["Cc"] = ", ".join(copia)
     mensaje["From"] = remitente
     mensaje["Subject"] = asunto
     raw = base64.urlsafe_b64encode(mensaje.as_bytes()).decode("utf-8")
@@ -108,9 +117,10 @@ def _envolver_card(titulo: str, cuerpo_html: str) -> str:
 
 def construir_html_aviso(factura: dict, link: str) -> str:
     moneda = factura["currency_id"][1] if factura["currency_id"] else "ARS"
+    resumen = factura.get("resumen_lineas") or "-"
     cuerpo = f"""
       <p style="margin:0 0 18px 0;font-size:14px;color:{GRIS};line-height:20px;">
-        Se cargó una factura nueva con <strong>Origen/Forma de Pago = OTRO</strong>, requiere gestionar el pago fuera de ML/TC.
+        Se cargó una factura nueva de proveedor que requiere gestionar el pago.
       </p>
       <table border="0" cellpadding="10" cellspacing="0" width="100%" style="background-color:#f9f9f9;border-left:4px solid {GRIS};border-radius:4px;font-size:13px;">
         <tr><td style="color:{GRIS_CLARO};width:40%;">Proveedor</td><td style="font-weight:bold;color:{GRIS};">{factura['partner_id'][1] if factura['partner_id'] else '-'}</td></tr>
@@ -119,13 +129,14 @@ def construir_html_aviso(factura: dict, link: str) -> str:
         <tr><td style="color:{GRIS_CLARO};">Fecha factura</td><td style="color:{GRIS};">{_fmt_fecha(factura['invoice_date'])}</td></tr>
         <tr><td style="color:{GRIS_CLARO};">Fecha vencimiento</td><td style="color:{GRIS};">{_fmt_fecha(factura['invoice_date_due'])}</td></tr>
         <tr><td style="color:{GRIS_CLARO};">Tipo de costo</td><td style="color:{GRIS};">{factura['x_studio_sub_tipo_costo_1'][1] if factura.get('x_studio_sub_tipo_costo_1') else '-'}</td></tr>
+        <tr><td style="color:{GRIS_CLARO};">Qué se está pagando</td><td style="color:{GRIS};">{resumen}</td></tr>
       </table>
       <table border="0" cellpadding="10" cellspacing="0" width="100%" style="margin-top:12px;background-color:{FONDO_TOTAL};border-radius:4px;">
         <tr><td style="color:{GRIS_CLARO};font-size:12px;">Importe a pagar</td><td align="right" style="font-weight:bold;font-size:18px;color:{NARANJA};">{_fmt_moneda(factura['amount_total'], moneda)}</td></tr>
       </table>
       <p style="margin:18px 0 0 0;"><a href="{link}" style="color:{NARANJA};font-weight:bold;text-decoration:none;">Ver factura en Odoo &rarr;</a></p>
     """
-    return _envolver_card("Nueva Factura con Pago Pendiente (OTRO)", cuerpo)
+    return _envolver_card("Nueva factura de Proveedor pendiente de pago", cuerpo)
 
 
 def construir_html_resumen(facturas: list[dict], links: dict[int, str]) -> str:

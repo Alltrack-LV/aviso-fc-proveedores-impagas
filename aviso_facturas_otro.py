@@ -50,8 +50,8 @@ def main() -> None:
         try:
             link = odoo.link_factura(factura["id"])
             html = construir_html_aviso(factura, link)
-            asunto = f"Nueva factura OTRO - {factura['partner_id'][1] if factura['partner_id'] else factura['name']} - {factura['name']}"
-            enviar_html(gmail, cfg.email_remitente, cfg.email_destinatarios, asunto, html)
+            asunto = f"{factura['partner_id'][1] if factura['partner_id'] else factura['name']} - {factura['name']}"
+            enviar_html(gmail, cfg.email_remitente, cfg.aviso_destinatarios, asunto, html, copia=cfg.aviso_copia)
             estado.marcar_id(cfg.estado_avisos_enviados, factura["id"])
             log.info("  -> avisada factura %s (id=%s)", factura["name"], factura["id"])
         except Exception:

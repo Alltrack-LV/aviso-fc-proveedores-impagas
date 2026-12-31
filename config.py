@@ -14,8 +14,11 @@ RAIZ = pathlib.Path(__file__).resolve().parent
 @dataclass
 class Config:
     odoo_env_path: pathlib.Path
-    email_destinatarios: list[str]
     email_remitente: str
+    aviso_destinatarios: list[str]
+    aviso_copia: list[str]
+    resumen_destinatarios: list[str]
+    resumen_copia: list[str]
     service_account_json: pathlib.Path
     log_file: pathlib.Path
     estado_avisos_enviados: pathlib.Path
@@ -36,8 +39,11 @@ class Config:
 
         return cls(
             odoo_env_path=resolver(raw["odoo"]["env_path"]),
-            email_destinatarios=raw["email"]["destinatarios"],
             email_remitente=raw["email"]["remitente"],
+            aviso_destinatarios=raw["email"]["aviso_inmediato"]["destinatarios"],
+            aviso_copia=raw["email"]["aviso_inmediato"].get("copia") or [],
+            resumen_destinatarios=raw["email"]["resumen_semanal"]["destinatarios"],
+            resumen_copia=raw["email"]["resumen_semanal"].get("copia") or [],
             service_account_json=resolver(raw["credenciales"]["service_account_json"]),
             log_file=resolver(raw["logs"]["archivo"]),
             estado_avisos_enviados=resolver(raw["estado"]["archivo_avisos_enviados"]),

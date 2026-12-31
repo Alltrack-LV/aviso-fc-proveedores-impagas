@@ -21,6 +21,7 @@ CAMPOS_FACTURA = [
     "partner_id",
     "x_studio_estado_pagos_factura",
     "x_studio_sub_tipo_costo_1",
+    "invoice_line_ids",
 ]
 
 # Solo facturas de proveedor, sin notas de credito (a pedido del usuario,
@@ -67,6 +68,32 @@ class OdooRPC:
         return f"{self.url}/web#id={move_id}&model=account.move&view_type=form"
 
 
+def _agregar_resumen_lineas(odoo: OdooRPC, facturas: list[dict]) -> None:
+    """Agrega a cada factura `resumen_lineas`: las descripciones de sus
+    lineas de producto/servicio (sin secciones ni notas), para que el aviso
+    muestre un resumen de que se esta pagando."""
+    ids_lineas = [lid for f in facturas for lid in (f.get("invoice_line_ids") or [])]
+    if not ids_lineas:
+        for f in facturas:
+            f["resumen_lineas"] = ""
+        return
+    lineas = odoo.execute(
+        "account.move.line", "read", ids_lineas, fields=["move_id", "name", "display_type"],
+    )
+    descripciones_por_factura: dict[int, list[str]] = {}
+    for linea in lineas:
+        if linea.get("display_type"):  # salta encabezados de seccion/notas
+            continue
+        nombre = (linea.get("name") or "").strip()
+        if not nombre:
+            continue
+        move_id = linea["move_id"][0]
+        descripciones_por_factura.setdefault(move_id, []).append(nombre)
+    for f in facturas:
+        vistas = descripciones_por_factura.get(f["id"], [])
+        f["resumen_lineas"] = "; ".join(dict.fromkeys(vistas))  # sin duplicados, preserva orden
+
+
 def buscar_facturas_otro_nuevas(odoo: OdooRPC, ids_excluir: set[int]) -> list[dict]:
     """Facturas de proveedor con Origen/Forma de Pago = OTRO que todavia
     no esten en `ids_excluir` (ya avisadas en una corrida anterior)."""
@@ -82,7 +109,9 @@ def buscar_facturas_otro_nuevas(odoo: OdooRPC, ids_excluir: set[int]) -> list[di
     ids_nuevos = [i for i in ids if i not in ids_excluir]
     if not ids_nuevos:
         return []
-    return odoo.execute("account.move", "read", ids_nuevos, fields=CAMPOS_FACTURA)
+    facturas = odoo.execute("account.move", "read", ids_nuevos, fields=CAMPOS_FACTURA)
+    _agregar_resumen_lineas(odoo, facturas)
+    return facturas
 
 
 def buscar_facturas_otro_impagas(odoo: OdooRPC) -> list[dict]:

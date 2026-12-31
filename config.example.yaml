@@ -11,11 +11,21 @@ odoo:
   env_path: "../fc_to_odoo/.env"
 
 email:
-  destinatarios:
-    - "destinatario@ejemplo.com"
   # Mailbox de Alltrack que impersona la Service Account via domain-wide
   # delegation (scope gmail.send). Debe ser un mailbox real del dominio.
   remitente: "remitente@ejemplo.com"
+  # Aviso inmediato (una factura OTRO nueva por vez).
+  aviso_inmediato:
+    destinatarios:
+      - "destinatario@ejemplo.com"
+    copia:
+      - "copia@ejemplo.com"
+  # Resumen semanal (todas las OTRO impagas).
+  resumen_semanal:
+    destinatarios:
+      - "destinatario@ejemplo.com"
+    copia:
+      - "copia@ejemplo.com"
 
 credenciales:
   # Service Account de Google ya usada por fc_mail_to_folder/procesa_resumen_tc
