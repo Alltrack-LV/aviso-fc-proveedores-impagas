@@ -82,7 +82,10 @@ def _agregar_resumen_lineas(odoo: OdooRPC, facturas: list[dict]) -> None:
     )
     descripciones_por_factura: dict[int, list[str]] = {}
     for linea in lineas:
-        if linea.get("display_type"):  # salta encabezados de seccion/notas
+        # Las lineas de producto reales tienen display_type "product"/"cogs"
+        # (o directamente False en facturas viejas) -- solo "line_section" y
+        # "line_note" son encabezados/notas sin un costo real detras.
+        if linea.get("display_type") in ("line_section", "line_note"):
             continue
         nombre = (linea.get("name") or "").strip()
         if not nombre:
